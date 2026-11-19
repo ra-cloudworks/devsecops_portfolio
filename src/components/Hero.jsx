@@ -1,131 +1,151 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef, useEffect } from 'react'
 import { gsap } from '../lib/gsap'
-import MagneticButton from './MagneticButton'
 import Marquee from './Marquee'
-import FloatingParticles from './FloatingParticles'
 
 const TECH = [
-  'GCP', 'Azure', 'Google SecOps', 'Terraform', 'MITRE ATT&CK',
-  'Kubernetes', 'Python', 'React', 'SIEM / SOAR', 'FastAPI',
-  'BigQuery', 'Docker', 'GitHub Actions', 'RAG / LLM', 'Microsoft Fabric',
+  'Google SecOps (Chronicle)', 'GCP Multi-Cloud', 'Microsoft Azure', 'Kubernetes / GKE',
+  'Terraform IaC', 'MITRE ATT&CK', 'Python & FastAPI', 'React.js',
+  'SIEM / SOAR Playbooks', 'GitHub Actions DevSecOps', 'BigQuery', 'Docker',
+  'RAG / LLM SecOps Assistant', 'Microsoft Fabric', 'Zero-Trust Architecture',
 ]
 
-const FLOATING_BADGES = [
-  { label: 'GCP', x: 80, y: 15, size: 'sm' },
-  { label: 'Azure', x: 15, y: 20, size: 'sm' },
-  { label: 'Python', x: 85, y: 70, size: 'sm' },
-  { label: 'K8s', x: 10, y: 65, size: 'sm' },
-  { label: 'SIEM', x: 90, y: 45, size: 'xs' },
-  { label: 'Terraform', x: 8, y: 45, size: 'xs' },
-  { label: 'MITRE', x: 75, y: 85, size: 'xs' },
-  { label: 'Docker', x: 20, y: 80, size: 'xs' },
+const PILLARS = [
+  { label: '6+ Years', sub: 'DevSecOps & SRE Experience', code: 'EXP-01' },
+  { label: '300+', sub: 'Data Products on GCP Managed', code: 'PRD-02' },
+  { label: '−70%', sub: 'Operational Cost Reduction', code: 'OPT-03' },
+  { label: '1.5+ Yrs', sub: 'Onsite in Stockholm, Sweden', code: 'ONS-04' },
 ]
-
-function Badge({ label, x, y, size }) {
-  const sizeClass = size === 'sm' ? 'text-[10px] px-3 py-1.5' : 'text-[8px] px-2 py-1'
-  return (
-    <motion.span
-      className={`pointer-events-none absolute rounded-full border border-accent/30 bg-ink/5 backdrop-blur-sm ${sizeClass} font-mono uppercase tracking-wider text-accent/70`}
-      style={{ left: `${x}%`, top: `${y}%` }}
-      animate={{
-        y: [0, -8, 0, 6, 0],
-        opacity: [0.3, 0.6, 0.3, 0.5, 0.3],
-      }}
-      transition={{
-        duration: 6 + Math.random() * 4,
-        repeat: Infinity,
-        ease: 'easeInOut',
-        delay: Math.random() * 3,
-      }}
-    >
-      {label}
-    </motion.span>
-  )
-}
 
 function Hero() {
   const ref = useRef(null)
   const headingRef = useRef(null)
   const subtitleRef = useRef(null)
+  const ctaRef = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [0, 120])
+  const y = useTransform(scrollYProgress, [0, 1], [0, 80])
   const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0.3])
 
   useEffect(() => {
     const heading = headingRef.current
     const subtitle = subtitleRef.current
+    const cta = ctaRef.current
     if (!heading) return
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.fromTo(subtitle, { opacity: 0, y: 20, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9 })
-        .fromTo(heading, { opacity: 0, y: 40, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.2 }, '-=0.6')
-        .fromTo('.hero-cta', { opacity: 0, y: 40, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, stagger: 0.15 }, '-=0.5')
-        .fromTo('.hero-marquee', { opacity: 0 }, { opacity: 1, duration: 0.8 }, '-=0.3')
+      tl.fromTo(subtitle, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 })
+        .fromTo(heading, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9 }, '-=0.4')
+        .fromTo(cta, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8 }, '-=0.5')
+        .fromTo('.hero-metric', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08 }, '-=0.4')
+        .fromTo('.hero-marquee', { opacity: 0 }, { opacity: 1, duration: 0.7 }, '-=0.3')
     })
     return () => ctx.revert()
   }, [])
 
   return (
-    <section ref={ref} id="top" className="relative pt-40 pb-16 md:pt-52 md:pb-24 overflow-hidden min-h-screen flex flex-col justify-center">
+    <section
+      ref={ref}
+      id="top"
+      className="relative pt-36 pb-16 md:pt-48 md:pb-24 overflow-hidden min-h-[95vh] flex flex-col justify-center bg-[#080e10]"
+    >
+      {/* Background ambient lighting */}
+      <div className="absolute top-10 right-0 w-[550px] h-[550px] bg-lime-400/[0.04] blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-10 left-0 w-[450px] h-[450px] bg-emerald-500/[0.035] blur-[130px] rounded-full pointer-events-none" />
 
+      <motion.div className="max-w-7xl mx-auto px-6 md:px-10 relative z-10 w-full" style={{ y, opacity }}>
+        
+        {/* Eyebrow Label */}
+        <div ref={subtitleRef} className="flex items-center gap-3 mb-8">
+          <span className="w-8 h-[1px] bg-lime-400" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-lime-400">
+            SYSTEM DEFENSE &amp; CLOUD SRE / 00
+          </span>
+          <span className="hidden sm:inline-block font-mono text-[10px] text-white/30 border-l border-white/10 pl-3 uppercase tracking-wider">
+            CHENNAI · STOCKHOLM ONSITE
+          </span>
+        </div>
 
-      {FLOATING_BADGES.map((b) => (
-        <Badge key={b.label} {...b} />
-      ))}
-
-      <motion.div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10" style={{ y, opacity }}>
-        <p
-          ref={subtitleRef}
-          className="font-mono text-xs md:text-sm uppercase tracking-[0.25em] text-accent/80 mb-6 flex items-center gap-2"
+        {/* Main Headline */}
+        <h1
+          ref={headingRef}
+          className="text-5xl sm:text-7xl md:text-8xl lg:text-[88px] font-bold tracking-[-0.06em] leading-[0.98] text-white max-w-5xl"
         >
-          <span className="flex h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-          Senior DevSecOps Engineer — Chennai, Tamil Nadu, India
-        </p>
-
-        <h1 className="font-display font-medium text-[13vw] leading-[0.95] md:text-[6.4vw] md:leading-[0.95] tracking-tight text-bone">
-          <div className="overflow-hidden inline-block">
-            <span ref={headingRef} className="bg-gradient-to-r from-bone via-bone/90 to-accent/70 bg-clip-text text-transparent bg-[length:200%_100%]" style={{ animation: 'text-shimmer 6s ease-in-out infinite' }}>
-              Security, reliability & automation across cloud platforms.
-            </span>
-          </div>
+          Security, reliability &amp;
+          <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-lime-400 to-emerald-500">
+            cloud automation.
+          </span>
         </h1>
 
-        <div className="hero-cta mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
-          <div className="max-w-md">
-            <p className="text-fog/70 text-base md:text-lg leading-relaxed">
-              Senior DevSecOps Engineer with 6 years across security operations,
-              SRE, and platform engineering on GCP &amp; Azure — building detection
-              engineering, observability, and automation that hold up under real incidents.
+        {/* Lead Bio & Actions */}
+        <div ref={ctaRef} className="mt-9 grid lg:grid-cols-12 gap-10 items-end">
+          <div className="lg:col-span-7">
+            <p className="text-white/50 text-base md:text-lg leading-8 font-sans max-w-2xl">
+              Senior DevSecOps Engineer with 6+ years across cloud security operations,
+              SRE, and platform engineering on Google Cloud &amp; Microsoft Azure.
+              Architecting detection engineering aligned to MITRE ATT&amp;CK, automated CI/CD
+              guardrails, and observability frameworks that hold up under real production pressure.
             </p>
-            <div className="mt-4 flex items-center gap-3 text-xs text-fog/40 font-mono">
-              <span className="flex items-center gap-1"><span className="h-1 w-1 rounded-full bg-accent/60" /> 6+ yrs</span>
-              <span className="flex items-center gap-1"><span className="h-1 w-1 rounded-full bg-accent/60" /> 300+ products</span>
-              <span className="flex items-center gap-1"><span className="h-1 w-1 rounded-full bg-accent/60" /> 70% cost reduced</span>
+
+            {/* Action Buttons */}
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <a
+                href="#projects"
+                className="inline-flex items-center gap-2.5 rounded-xl bg-lime-400 px-6 py-4 font-mono text-xs font-bold text-[#080e10] hover:bg-lime-300 transition-all duration-200 shadow-[0_0_20px_rgba(163,230,53,0.3)]"
+              >
+                <span>EXPLORE ARCHITECTURES</span>
+                <span className="text-sm">↗</span>
+              </a>
+
+              <a
+                href="#terminal"
+                className="inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-6 py-4 font-mono text-xs font-semibold text-white hover:border-lime-400/40 hover:text-lime-300 transition-all duration-200"
+              >
+                <span className="text-lime-400 font-bold">&gt;_</span>
+                <span>OPEN SOC CONSOLE</span>
+              </a>
+
+              <a
+                href="mailto:rogithannamalai27@gmail.com"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] px-5 py-4 font-mono text-xs font-medium text-white/50 hover:text-white hover:border-white/20 transition-all duration-200"
+              >
+                <span>CONTACT DIRECT</span>
+              </a>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <MagneticButton
-              href="#work"
-              className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-black hover:opacity-90 transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(255,255,255,0.4)] hover:shadow-[0_6px_28px_-4px_rgba(255,255,255,0.55)]"
-            >
-              View experience
-              <span className="group-hover:translate-x-1 transition-transform">→</span>
-            </MagneticButton>
-            <a
-              href="mailto:rogithannamalai27@gmail.com"
-              className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm font-medium text-bone/80 hover:border-accent hover:text-accent hover:bg-accent/8 transition-all duration-300"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-accent/80" />
-              Email me
-            </a>
+          {/* Metric Cards Grid */}
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+            {PILLARS.map((p) => (
+              <div
+                key={p.label}
+                className="hero-metric group rounded-2xl border border-white/[0.08] bg-[#101a1b] p-5 transition-all duration-300 hover:border-lime-400/30 hover:-translate-y-1"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-mono text-[9px] tracking-[0.2em] text-lime-400/60 font-semibold">
+                    {p.code}
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-lime-400/60" />
+                </div>
+                <p className="text-2xl md:text-3xl font-bold text-white tracking-tight">
+                  {p.label}
+                </p>
+                <p className="mt-1 font-mono text-[11px] text-white/40 leading-snug">
+                  {p.sub}
+                </p>
+                <div className="mt-4 h-[2px] bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-full w-full bg-gradient-to-r from-lime-500 to-lime-300" />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
+
       </motion.div>
 
-      <div className="hero-marquee mt-20 border-y border-line/40 py-4">
+      {/* Marquee Ticker */}
+      <div className="hero-marquee mt-16 md:mt-24 border-y border-white/10 py-4 bg-white/[0.02]">
         <Marquee items={TECH} />
       </div>
     </section>

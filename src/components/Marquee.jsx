@@ -12,7 +12,7 @@ function Marquee({ items, className = '' }) {
       const width = el.scrollWidth / 2
       gsap.to(el, {
         x: -width,
-        duration: 35,
+        duration: 38,
         ease: 'none',
         repeat: -1,
       })
@@ -27,10 +27,10 @@ function Marquee({ items, className = '' }) {
         {[...items, ...items].map((item, i) => (
           <span
             key={i}
-            className="flex items-center px-6 font-display text-sm md:text-base uppercase tracking-wider text-fog whitespace-nowrap"
+            className="flex items-center px-6 font-mono text-xs uppercase tracking-wider text-white/50 whitespace-nowrap"
           >
-            {item}
-            <span className="ml-6 text-accent/60">✦</span>
+            <span>{item}</span>
+            <span className="ml-6 text-lime-400 text-xs">✳</span>
           </span>
         ))}
       </div>

@@ -1,271 +1,320 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import Reveal from './Reveal'
-import BlurTextReveal from './BlurTextReveal'
 
-const BEFORE_TICKETS = [
-  { sev: 'P1', text: 'Prod outage — unassigned', age: '4h' },
-  { sev: 'P2', text: 'SLA breached, no runbook', age: '11h' },
-  { sev: 'P1', text: 'Alert storm, no correlation', age: '2h' },
-  { sev: 'P3', text: 'Manual failover, tribal knowledge', age: '1d' },
-  { sev: 'P2', text: 'Duplicate paging, on-call fatigue', age: '6h' },
+const BEFORE_INCIDENTS = [
+  { sev: 'P1', text: 'Prod outage — unassigned for 45 mins', age: '4h MTTR' },
+  { sev: 'P2', text: 'SLA breached, no automation runbook', age: '11h' },
+  { sev: 'P1', text: 'Alert storm — 5,000 unparsed syslogs', age: '2h' },
+  { sev: 'P3', text: 'Manual failover, tribal knowledge dependency', age: '1d' },
+  { sev: 'P2', text: 'On-call fatigue & duplicate pager alerts', age: '6h' },
 ]
 
 const AFTER_METRICS = [
-  { label: 'SLO attainment', value: '99.95%' },
-  { label: 'MTTR', value: '−70%' },
-  { label: 'Auto-remediated', value: '128' },
-  { label: 'Open P1s', value: '0' },
+  { label: 'SLO Attainment', value: '99.95%', desc: 'Across 300+ GCP data products' },
+  { label: 'MTTR Reduction', value: '−75%', desc: 'From 4h down to <15 mins' },
+  { label: 'Auto-Remediated', value: '128', desc: 'Common failure modes healed' },
+  { label: 'Open Critical P1s', value: '0', desc: 'Real-time SOAR playbooks' },
 ]
 
 const COMPARISON_ROWS = [
-  { label: 'Incident response', before: 'Manual paging, 30min+', after: 'Automated alert → runbook → resolve' },
-  { label: 'Observability', before: 'No dashboards, tribal knowledge', after: 'Unified SLO/SLI dashboards' },
-  { label: 'Deployments', before: 'Manual, no rollback plan', after: 'CI/CD with auto rollback' },
-  { label: 'Compliance', before: 'Spreadsheet tracking', after: 'Automated guardrails & reporting' },
-  { label: 'Cost', before: '$X/month reactive spend', after: '70% reduction via automation' },
+  {
+    area: 'Incident Response & Triage',
+    before: 'Manual paging, no log correlation, 4h+ MTTR',
+    after: 'Automated alert → UDM parsing → YARA-L rule → SOAR playbook (<15m)',
+  },
+  {
+    area: 'Observability & Monitoring',
+    before: 'Scattered logs, blind spots, reactive escalations',
+    after: 'Unified SLO/SLI dashboards in React, FastAPI & Power BI',
+  },
+  {
+    area: 'Infrastructure Provisioning',
+    before: 'Manual click-ops, configuration drift, security holes',
+    after: 'Terraform IaC with OPA Policy-as-Code & automated rollback',
+  },
+  {
+    area: 'Vulnerability Management',
+    before: 'Quarterly spreadsheet audits, slow remediation',
+    after: 'Automated CI/CD scanning (Trivy, Mend, Polaris) on every commit',
+  },
+  {
+    area: 'Cloud Operational Spend',
+    before: 'Reactive over-provisioning & abandoned resources',
+    after: '70% cost reduction via automated Cloud Scheduler & idle sweeps',
+  },
 ]
 
-const TIMELINE_STEPS = [
-  { step: '1', title: 'Audit', desc: 'Mapped 300+ data products, identified gaps' },
-  { step: '2', title: 'Automate', desc: 'CI/CD pipelines, Terraform provisioning, runbooks' },
-  { step: '3', title: 'Observe', desc: 'SLO dashboards, alerting, log correlation' },
-  { step: '4', title: 'Secure', desc: 'Detection rules, automated incident response' },
+const ROADMAP_STEPS = [
+  {
+    num: '01',
+    title: 'Audit & Discovery',
+    desc: 'Mapped 300+ data products across GCP, Azure, and on-prem. Identified log blind spots, IAM privilege creep, and incident bottlenecks.',
+  },
+  {
+    num: '02',
+    title: 'IaC & Policy Gates',
+    desc: 'Standardized all cloud infrastructure into modular Terraform. Embedded Trivy, OPA Gatekeeper, and automated CI/CD security gates.',
+  },
+  {
+    num: '03',
+    title: 'Observability Mesh',
+    desc: 'Constructed central SLO portals using Python FastAPI, GKE, and React with correlated alerts and proactive burn-rate tracking.',
+  },
+  {
+    num: '04',
+    title: 'Detection & SOAR',
+    desc: 'Engineered Google SecOps (Chronicle) ingestion, YARA-L rules mapped to MITRE ATT&CK, and self-healing runbook playbooks.',
+  },
 ]
-
-const SeverityDot = ({ sev }) => {
-  const colors = { P1: 'bg-red-500', P2: 'bg-amber-500', P3: 'bg-blue-500' }
-  return <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${colors[sev] || 'bg-fog'}`} />
-}
-
-function BeforePanel() {
-  return (
-    <div className="absolute inset-0 h-full w-full overflow-hidden bg-[radial-gradient(circle_at_30%_20%,rgba(255,80,80,0.18),transparent_60%),linear-gradient(180deg,#1a0a0a,#141014)]">
-      <div className="flex h-full w-full flex-col justify-center gap-5 px-8 py-10 md:px-16 lg:px-24">
-        <span className="w-fit rounded-full border border-red-500/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-red-400/80 md:text-xs">
-          Before
-        </span>
-        <h3 className="font-display text-2xl text-bone md:text-4xl max-w-lg">
-          Manual, siloed operations.
-        </h3>
-        <div className="flex max-w-xl flex-col gap-2.5">
-          {BEFORE_TICKETS.map((t, i) => (
-            <div
-              key={t.text}
-              className="flex items-center gap-3 rounded-lg border border-red-500/20 bg-white/10 px-4 py-3 backdrop-blur-sm"
-              style={{ transform: `rotate(${(i % 2 === 0 ? -1 : 1) * 0.3}deg)` }}
-            >
-              <SeverityDot sev={t.sev} />
-              <span className="font-mono text-[10px] text-red-400/80 md:text-xs">{t.sev}</span>
-              <span className="truncate text-xs text-fog/80 md:text-sm">{t.text}</span>
-              <span className="ml-auto shrink-0 font-mono text-[10px] text-fog/40">{t.age}</span>
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-fog/40 font-mono mt-2">
-          ✦ 8 avg incidents/week · 4h+ MTTR
-        </p>
-      </div>
-    </div>
-  )
-}
-
-function AfterPanel() {
-  return (
-    <div className="absolute inset-0 h-full w-full overflow-hidden bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.18),transparent_60%),linear-gradient(180deg,#0f0a1a,#141014)]">
-      <div className="flex h-full w-full flex-col justify-center gap-5 px-8 py-10 md:px-16 lg:px-24">
-        <span className="w-fit rounded-full border border-accent/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-accent/80 md:text-xs">
-          After
-        </span>
-        <h3 className="font-display text-2xl text-bone md:text-4xl max-w-lg">
-          Automated, observable, secured.
-        </h3>
-        <div className="grid max-w-lg grid-cols-2 gap-3">
-          {AFTER_METRICS.map((m) => (
-            <div
-              key={m.label}
-              className="rounded-xl border border-accent/20 bg-white/10 px-5 py-4 backdrop-blur-sm"
-            >
-              <p className="font-display text-2xl text-accent md:text-3xl">{m.value}</p>
-              <p className="mt-1 text-[11px] text-fog/60 md:text-xs">{m.label}</p>
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-fog/40 font-mono mt-2">
-          ✦ 0 P1s open · 70% cost reduction
-        </p>
-      </div>
-    </div>
-  )
-}
-
-function ComparisonTable() {
-  return (
-    <div className="absolute inset-0 flex flex-col justify-center px-8 md:px-16 lg:px-24 bg-ink">
-      <span className="w-fit rounded-full border border-accent/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-accent/80 mb-6">
-        side by side
-      </span>
-      <h3 className="font-display text-2xl text-bone md:text-3xl mb-8">
-        Before & after
-      </h3>
-      <div className="grid grid-cols-3 gap-px bg-line/30 rounded-xl overflow-hidden max-w-3xl text-sm">
-        <div className="bg-panel p-3 md:p-4 font-mono text-[10px] uppercase tracking-wider text-fog/50" />
-        <div className="bg-panel p-3 md:p-4 font-mono text-[10px] uppercase tracking-wider text-red-500/70">Before</div>
-        <div className="bg-panel p-3 md:p-4 font-mono text-[10px] uppercase tracking-wider text-accent/70">After</div>
-        {COMPARISON_ROWS.map((row) => (
-          <div key={row.label} className="contents">
-            <div className="bg-panel/60 p-3 md:p-4 font-display text-bone/80">{row.label}</div>
-            <div className="bg-panel/60 p-3 md:p-4 text-fog/70 text-xs md:text-sm">{row.before}</div>
-            <div className="bg-panel/60 p-3 md:p-4 text-accent text-xs md:text-sm">{row.after}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function TimelineSection() {
-  return (
-    <div className="absolute inset-0 flex flex-col justify-center px-8 md:px-16 lg:px-24 bg-ink">
-      <span className="w-fit rounded-full border border-accent/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-accent/80 mb-6">
-        the approach
-      </span>
-      <h3 className="font-display text-2xl text-bone md:text-3xl mb-10">
-        How the transformation happened
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl">
-        {TIMELINE_STEPS.map((s) => (
-          <div key={s.step} className="rounded-xl border border-line/30 bg-panel/50 p-5 backdrop-blur-sm">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 text-accent font-mono text-sm mb-3">
-              {s.step}
-            </span>
-            <h4 className="font-display text-bone text-base mb-1">{s.title}</h4>
-            <p className="text-xs text-fog/70">{s.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 function BeforeAfter() {
-  const introRef = useRef(null)
-  const trackRef = useRef(null)
-  const stickyRef = useRef(null)
-
-  const { scrollYProgress: introProgress } = useScroll({
-    target: introRef,
-    offset: ['start end', 'end start'],
-  })
-  const introScale = useTransform(introProgress, [0, 0.3, 0.7, 1], [0.85, 1, 1, 0.85])
-
-  const { scrollYProgress: revealProgress } = useScroll({
-    target: trackRef,
-    offset: ['start start', 'end start'],
-  })
-
-  const afterX = useTransform(revealProgress, [0, 0.35], ['100%', '0%'])
-  const innerX = useTransform(revealProgress, [0, 0.35], ['-100%', '0%'])
-  const dividerOpacity = useTransform(revealProgress, [0, 0.05, 0.3, 0.35], [0, 1, 1, 0])
-
-  const comparisonOpacity = useTransform(revealProgress, [0.3, 0.45, 0.6, 0.65], [0, 1, 1, 0])
-  const comparisonScale = useTransform(revealProgress, [0.3, 0.45], [0.9, 1])
-
-  const timelineOpacity = useTransform(revealProgress, [0.6, 0.75, 1], [0, 1, 1])
-  const timelineScale = useTransform(revealProgress, [0.6, 0.75], [0.9, 1])
+  const [activeTab, setActiveTab] = useState('interactive')
+  const [sliderPosition, setSliderPosition] = useState(50)
 
   return (
-    <>
-      <motion.section
-        ref={introRef}
-        style={{ scale: introScale }}
-        className="flex min-h-[70vh] flex-col items-center justify-center border-t border-line/50 px-6 text-center"
-      >
+    <section id="impact" className="relative overflow-hidden bg-[#080e10] py-24 md:py-32 border-t border-white/10">
+      {/* Background decoration */}
+      <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-lime-400/[0.03] blur-[130px] rounded-full pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
+        
+        {/* Section Header */}
         <Reveal>
-          <p className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-accent">Impact</p>
-          <h2 className="max-w-2xl font-display text-3xl leading-tight text-bone md:text-5xl">
-            <BlurTextReveal text="Scroll to see the transformation." />
-          </h2>
-          <p className="mx-auto mt-5 max-w-md text-fog/70">
-            The same platform, before and after automation, observability, and
-            detection engineering took over.
-          </p>
-        </Reveal>
-      </motion.section>
+          <div className="grid lg:grid-cols-[1fr_320px] gap-10 items-end mb-16">
+            <div>
+              <div className="flex items-center gap-3 mb-6">
+                <span className="w-8 h-[1px] bg-lime-400" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-lime-400">
+                  OPERATIONAL TRANSFORMATION / 05
+                </span>
+              </div>
 
-      <section ref={trackRef} className="relative h-[500vh]">
-        <div
-          ref={stickyRef}
-          className="sticky top-0 h-screen w-full overflow-hidden"
-        >
-          <BeforePanel />
-
-          <motion.div
-            className="absolute inset-0 h-full w-full overflow-hidden"
-            style={{ x: afterX }}
-          >
-            <motion.div
-              className="absolute inset-0 h-full w-full"
-              style={{ x: innerX }}
-            >
-              <AfterPanel />
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            className="absolute top-0 bottom-0 w-px z-10 pointer-events-none"
-            style={{
-              left: '50%',
-              opacity: dividerOpacity,
-              background: 'linear-gradient(180deg, transparent, rgba(255,255,255,0.7), transparent)',
-              boxShadow: '0 0 24px rgba(255,255,255,0.3)',
-            }}
-          >
-            <div className="absolute top-1/3 -translate-x-1/2 -left-2.5 flex h-6 w-6 items-center justify-center rounded-full border border-accent/50 bg-ink/90 backdrop-blur-sm">
-              <span className="text-accent text-[10px] font-mono">↔</span>
+              <h2 className="text-5xl md:text-7xl lg:text-[80px] font-bold tracking-[-0.06em] leading-[0.98] text-white">
+                Before &amp;
+                <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-lime-400 to-emerald-500">
+                  After Metrics.
+                </span>
+              </h2>
             </div>
-          </motion.div>
 
-          <motion.div
-            className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10"
-            style={{ opacity: dividerOpacity }}
-          >
-            <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-fog/40">
-              <span>Before</span>
-              <span className="w-16 h-px bg-gradient-to-r from-fog/0 via-fog/30 to-fog/0" />
-              <span>After</span>
-            </div>
-          </motion.div>
-
-          <motion.div style={{ opacity: comparisonOpacity, scale: comparisonScale }} className="absolute inset-0 z-20">
-            <ComparisonTable />
-          </motion.div>
-
-          <motion.div style={{ opacity: timelineOpacity, scale: timelineScale }} className="absolute inset-0 z-20">
-            <TimelineSection />
-          </motion.div>
-
-          <div className="absolute right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-4">
-            {['reveal', 'compare', 'timeline'].map((label, i) => {
-              return (
-                <div key={label} className="flex items-center gap-2">
-                  <motion.div
-                    className="h-1.5 rounded-full bg-accent/30"
-                    style={{
-                      width: 4,
-                      backgroundColor: i === 0
-                        ? 'rgba(255,255,255,0.3)'
-                        : undefined,
-                    }}
-                  />
-                  <span className="text-[8px] font-mono uppercase tracking-widest text-fog/30">{label}</span>
-                </div>
-              )
-            })}
+            <p className="font-sans text-sm leading-6 text-white/45">
+              Empirical reliability improvements, cost reduction, and security posture changes before and after modernization.
+            </p>
           </div>
-        </div>
-      </section>
-    </>
+        </Reveal>
+
+        {/* Tab Controls */}
+        <Reveal delay={0.1}>
+          <div className="flex justify-start mb-10">
+            <div className="inline-flex rounded-xl border border-white/10 bg-[#101819] p-1.5 gap-2">
+              {[
+                { id: 'interactive', label: 'INTERACTIVE SLIDER' },
+                { id: 'matrix', label: 'SIDE-BY-SIDE MATRIX' },
+                { id: 'roadmap', label: '4-STAGE ROADMAP' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`rounded-lg px-4 py-2 font-mono text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                    activeTab === tab.id
+                      ? 'bg-lime-400 text-[#080e10] font-bold shadow-[0_0_15px_rgba(163,230,53,0.25)]'
+                      : 'text-white/50 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Content based on Active Tab */}
+        <AnimatePresence mode="wait">
+          {activeTab === 'interactive' && (
+            <motion.div
+              key="interactive"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-8"
+            >
+              {/* Cards Grid */}
+              <div className="grid md:grid-cols-2 gap-8 items-stretch">
+                {/* BEFORE CARD */}
+                <div className="group relative rounded-2xl border border-red-500/25 bg-[#140e10] p-7 transition-all flex flex-col justify-between overflow-hidden">
+                  <div>
+                    <div className="flex items-center justify-between mb-6">
+                      <span className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-red-400 font-bold">
+                        LEGACY ARCHITECTURE
+                      </span>
+                      <span className="font-mono text-xs text-red-400 font-bold">4h+ MTTR</span>
+                    </div>
+
+                    <h3 className="text-2xl font-bold text-white mb-2 tracking-tight">
+                      Manual, siloed operations.
+                    </h3>
+                    <p className="text-xs text-white/40 mb-6 font-mono">
+                      Fragmented logs, high alert noise, and tribal knowledge failovers.
+                    </p>
+
+                    <div className="space-y-2.5">
+                      {BEFORE_INCIDENTS.map((inc) => (
+                        <div
+                          key={inc.text}
+                          className="flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-3"
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full shrink-0 ${
+                              inc.sev === 'P1' ? 'bg-red-500' : inc.sev === 'P2' ? 'bg-amber-500' : 'bg-blue-400'
+                            }`}
+                          />
+                          <span className="font-mono text-xs text-red-400 font-bold">{inc.sev}</span>
+                          <span className="truncate text-xs md:text-sm text-white/80 font-sans">{inc.text}</span>
+                          <span className="ml-auto shrink-0 font-mono text-[10px] text-white/40">{inc.age}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-4 border-t border-red-500/20 flex justify-between items-center text-xs font-mono text-white/50">
+                    <span>INCIDENTS / WEEK: 8+</span>
+                    <span className="text-red-400 font-semibold">HIGH COST DRIFT</span>
+                  </div>
+                </div>
+
+                {/* AFTER CARD */}
+                <div className="group relative rounded-2xl border border-lime-400/40 bg-[#101a1b] p-7 transition-all flex flex-col justify-between shadow-[0_0_30px_rgba(163,230,53,0.06)] overflow-hidden">
+                  <div>
+                    <div className="flex items-center justify-between mb-6">
+                      <span className="rounded-lg border border-lime-400/30 bg-lime-400/10 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-lime-300 font-bold">
+                        AUTOMATED SEC_OPS
+                      </span>
+                      <span className="font-mono text-xs text-lime-300 font-bold">&lt;15m MTTR</span>
+                    </div>
+
+                    <h3 className="text-2xl font-bold text-white mb-2 tracking-tight">
+                      Observable &amp; self-healing.
+                    </h3>
+                    <p className="text-xs text-white/40 mb-6 font-mono">
+                      Zero-trust guardrails, unified Chronicle SIEM, and automated playbooks.
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-3.5">
+                      {AFTER_METRICS.map((m) => (
+                        <div
+                          key={m.label}
+                          className="rounded-xl border border-lime-400/20 bg-lime-400/[0.04] p-4"
+                        >
+                          <p className="text-3xl font-extrabold text-lime-300 font-display">{m.value}</p>
+                          <p className="mt-1 text-xs font-semibold text-white font-sans">{m.label}</p>
+                          <p className="mt-0.5 text-[10px] text-white/40 font-mono">{m.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-4 border-t border-lime-400/20 flex justify-between items-center text-xs font-mono text-white/50">
+                    <span className="text-lime-300 font-semibold">✓ 0 OPEN P1s</span>
+                    <span className="text-lime-300 font-semibold">✓ 70% COST CUT</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Transformation Slider */}
+              <div className="rounded-2xl border border-white/10 bg-[#101819] p-6">
+                <div className="flex justify-between items-center mb-3 text-xs font-mono">
+                  <span className="text-red-400 font-semibold">0% — MANUAL LEGACY</span>
+                  <span className="text-lime-300 font-bold">{sliderPosition}% TRANSFORMATION PROGRESS</span>
+                  <span className="text-lime-400 font-semibold">100% — AUTONOMOUS DEVSECOPS</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={sliderPosition}
+                  onChange={(e) => setSliderPosition(Number(e.target.value))}
+                  className="w-full accent-lime-400 h-2 bg-white/10 rounded-lg cursor-pointer"
+                />
+                <div className="mt-3 text-xs text-white/50 font-sans">
+                  <p>
+                    {sliderPosition < 50
+                      ? 'Legacy Phase: High incident noise, manual remediation steps, fragmented logs.'
+                      : 'Modern Phase: CI/CD security gates, normalized UDM SIEM alerts, automated runbooks, and 99.95% SLO.'}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === 'matrix' && (
+            <motion.div
+              key="matrix"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="rounded-2xl border border-white/10 bg-[#101819] overflow-hidden"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-12 border-b border-white/10 bg-[#101a1b] p-4 font-mono text-xs uppercase tracking-wider text-white/50">
+                <div className="md:col-span-3 font-bold text-white">OPERATIONAL AREA</div>
+                <div className="md:col-span-4 text-red-400 font-semibold">LEGACY / BEFORE</div>
+                <div className="md:col-span-5 text-lime-400 font-semibold">AUTOMATED / AFTER</div>
+              </div>
+
+              <div className="divide-y divide-white/10">
+                {COMPARISON_ROWS.map((row) => (
+                  <div key={row.area} className="grid grid-cols-1 md:grid-cols-12 p-5 gap-3 text-xs md:text-sm items-center">
+                    <div className="md:col-span-3 font-display font-bold text-white">{row.area}</div>
+                    <div className="md:col-span-4 text-white/50 flex items-start gap-2 font-sans">
+                      <span className="text-red-400 font-bold">✕</span>
+                      <span>{row.before}</span>
+                    </div>
+                    <div className="md:col-span-5 text-lime-300 flex items-start gap-2 font-medium font-sans">
+                      <span className="text-lime-400 font-bold">✓</span>
+                      <span>{row.after}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === 'roadmap' && (
+            <motion.div
+              key="roadmap"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.3 }}
+              className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch"
+            >
+              {ROADMAP_STEPS.map((step) => (
+                <div
+                  key={step.num}
+                  className="group relative rounded-2xl border border-white/[0.09] bg-[#101819] p-6 flex flex-col justify-between hover:border-lime-400/40 hover:-translate-y-1 transition-all"
+                >
+                  <div>
+                    <span className="font-mono text-xs px-3 py-1 rounded-lg border border-lime-400/30 bg-lime-400/10 text-lime-300 inline-block mb-4 font-bold">
+                      STAGE {step.num}
+                    </span>
+                    <h4 className="text-lg font-bold text-white mb-3 tracking-tight group-hover:text-lime-200 transition-colors">{step.title}</h4>
+                    <p className="text-xs text-white/50 leading-relaxed font-sans">{step.desc}</p>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-lime-400 font-bold">
+                    <span>COMPLETE</span>
+                    <span>✓</span>
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+      </div>
+    </section>
   )
 }
 

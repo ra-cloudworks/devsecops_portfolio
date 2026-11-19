@@ -1,39 +1,46 @@
 import { useRef, useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import Reveal from './Reveal'
-import BlurTextReveal from './BlurTextReveal'
 
 const SERVICES = [
-  'DevSecOps Audit & Automation',
+  'DevSecOps Audit & CI/CD Pipeline',
+  'Google SecOps (Chronicle) SIEM / SOAR',
   'Cloud Infrastructure (GCP / Azure)',
-  'SIEM & Detection Engineering',
-  'SRE, Observability & SLOs',
-  'Consulting / General Inquiry',
+  'Kubernetes Hardening & Platform SRE',
+  'Consulting / Full-Time Roles',
 ]
 
 const QUICK_LINKS = [
-  { href: '#top', label: 'Home' },
-  { href: '#work', label: 'Experience' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#top', label: 'OVERVIEW' },
+  { href: '#terminal', label: 'CONSOLE' },
+  { href: '#projects', label: 'PROJECTS' },
+  { href: '#work', label: 'EXPERIENCE' },
+  { href: '#skills', label: 'SKILLS' },
+  { href: '#impact', label: 'TRANSFORMATION' },
+  { href: '#about', label: 'ABOUT' },
 ]
 
 function Contact() {
   const ref = useRef(null)
   const [copied, setCopied] = useState(false)
-  const [selectedService, setSelectedService] = useState('DevSecOps Audit & Automation')
+  const [selectedService, setSelectedService] = useState('DevSecOps Audit & CI/CD Pipeline')
   const [formState, setFormState] = useState({ name: '', email: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [time, setTime] = useState('')
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.5, 1, 1, 0.5])
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.7, 1, 1, 0.7])
 
   // Live IST Clock
   useEffect(() => {
     const updateTime = () => {
-      const options = { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }
+      const options = {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      }
       setTime(new Intl.DateTimeFormat('en-US', options).format(new Date()))
     }
     updateTime()
@@ -44,7 +51,7 @@ function Contact() {
   const copyEmail = () => {
     navigator.clipboard.writeText('rogithannamalai27@gmail.com')
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    setTimeout(() => setCopied(false), 2200)
   }
 
   const handleSubmit = (e) => {
@@ -52,58 +59,80 @@ function Contact() {
     if (!formState.name || !formState.email || !formState.message) return
     setSubmitted(true)
     setTimeout(() => {
-      const mailtoUrl = `mailto:rogithannamalai27@gmail.com?subject=${encodeURIComponent(`[${selectedService}] Contact from ${formState.name}`)}&body=${encodeURIComponent(`Name: ${formState.name}\nEmail: ${formState.email}\nService: ${selectedService}\n\nMessage:\n${formState.message}`)}`
+      const mailtoUrl = `mailto:rogithannamalai27@gmail.com?subject=${encodeURIComponent(
+        `[${selectedService}] Contact from ${formState.name}`
+      )}&body=${encodeURIComponent(
+        `Name: ${formState.name}\nEmail: ${formState.email}\nTopic: ${selectedService}\n\nMessage:\n${formState.message}`
+      )}`
       window.location.href = mailtoUrl
-    }, 800)
+    }, 700)
   }
 
   return (
-    <motion.footer ref={ref} id="contact" className="border-t border-line/40 bg-black relative overflow-hidden" style={{ opacity }}>
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-20 md:py-28 relative z-10">
+    <motion.footer
+      ref={ref}
+      id="contact"
+      className="relative overflow-hidden bg-[#080e10] border-t border-white/10"
+      style={{ opacity }}
+    >
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-lime-400/[0.035] blur-[140px] rounded-full pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-6 md:px-10 py-20 md:py-28 relative z-10">
         
         {/* Section Header */}
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-line/30">
+          <div className="grid lg:grid-cols-[1fr_320px] gap-10 items-end pb-14 border-b border-white/10">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent mb-3 flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-                Contact &amp; Collaboration
-              </p>
-              <h2 className="font-display font-medium text-3xl md:text-5xl text-bone tracking-tight">
-                <BlurTextReveal text="Let's build something secure." />
+              <div className="flex items-center gap-3 mb-6">
+                <span className="w-8 h-[1px] bg-lime-400" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-lime-400">
+                  COLLABORATION &amp; CONTACT / 08
+                </span>
+              </div>
+
+              <h2 className="text-4xl md:text-6xl lg:text-[70px] font-bold tracking-[-0.06em] leading-[0.98] text-white">
+                Let's build
+                <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-lime-400 to-emerald-500">
+                  something resilient.
+                </span>
               </h2>
             </div>
+
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/5 px-4 py-2 font-mono text-xs text-accent">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                Available for New Roles &amp; Projects
+              <span className="inline-flex items-center gap-2.5 rounded-xl border border-lime-400/30 bg-lime-400/10 px-4 py-2.5 font-mono text-xs font-semibold text-lime-300">
+                <span className="h-2 w-2 rounded-full bg-lime-400 animate-ping" />
+                AVAILABLE FOR SENIOR ROLES
               </span>
             </div>
           </div>
         </Reveal>
 
-        {/* Main Grid: Form (Left) & Detailed Info Cards (Right) */}
-        <div className="grid lg:grid-cols-12 gap-12 pt-12 items-start">
+        {/* Main Grid: Form (Left) & Info Cards (Right) */}
+        <div className="grid lg:grid-cols-12 gap-8 pt-12 items-start">
           
-          {/* Left Column: Interactive Contact Form */}
+          {/* Left Column: Form */}
           <Reveal className="lg:col-span-7">
-            <div className="rounded-2xl border border-line/50 bg-panel/40 p-6 md:p-8 backdrop-blur-md">
-              <h3 className="font-display text-2xl text-bone mb-2">Send a Message</h3>
-              <p className="text-xs text-fog/60 font-mono mb-6">Select a topic and fill out the details below.</p>
+            <div className="rounded-2xl border border-white/[0.09] bg-[#101819] p-7 md:p-8">
+              <h3 className="font-display font-bold text-2xl text-white mb-1.5 tracking-tight">Direct Message Dispatch</h3>
+              <p className="text-xs text-white/40 font-mono mb-6">Select an operational requirement and detail your requirements.</p>
 
-              {/* Service Selection Pills */}
+              {/* Topic Pills */}
               <div className="mb-6">
-                <label className="block text-xs font-mono uppercase tracking-wider text-fog/50 mb-3">Topic / Interest</label>
+                <label className="block text-xs font-mono uppercase tracking-wider text-white/50 mb-3 font-semibold">
+                  TOPIC / ENGAGEMENT AREA
+                </label>
                 <div className="flex flex-wrap gap-2">
                   {SERVICES.map((s) => (
                     <button
                       key={s}
                       type="button"
                       onClick={() => setSelectedService(s)}
-                      className={`text-xs font-mono px-3 py-1.5 rounded-lg border transition-all ${
+                      className={`text-xs font-mono px-3.5 py-1.5 rounded-lg border transition-all cursor-pointer ${
                         selectedService === s
-                          ? 'border-accent bg-accent text-black font-semibold'
-                          : 'border-line/60 bg-black/40 text-fog/70 hover:border-accent/50 hover:text-bone'
+                          ? 'border-lime-400 bg-lime-400 text-[#080e10] font-bold'
+                          : 'border-white/10 bg-white/[0.03] text-white/55 hover:text-white hover:border-lime-400/40'
                       }`}
                     >
                       {s}
@@ -113,63 +142,75 @@ function Contact() {
               </div>
 
               {submitted ? (
-                <div className="rounded-xl border border-accent/40 bg-accent/10 p-6 text-center">
-                  <div className="h-10 w-10 rounded-full bg-accent/20 text-accent flex items-center justify-center mx-auto mb-3 font-mono text-lg font-bold">✓</div>
-                  <h4 className="font-display text-xl text-bone mb-1">Thank you!</h4>
-                  <p className="text-xs text-fog/70 font-mono">Opening your mail client... If it doesn't open automatically, email directly to <span className="text-accent">rogithannamalai27@gmail.com</span>.</p>
+                <div className="rounded-xl border border-lime-400/30 bg-lime-400/10 p-6 text-center">
+                  <div className="h-10 w-10 rounded-full bg-lime-400 text-[#080e10] flex items-center justify-center mx-auto mb-3 font-mono text-base font-bold">
+                    ✓
+                  </div>
+                  <h4 className="font-display font-bold text-xl text-white mb-1">Message Prepared</h4>
+                  <p className="text-xs text-white/60 font-sans">
+                    Opening your mail client... If not opened automatically, reach out directly at{' '}
+                    <span className="text-lime-300 font-semibold font-mono">rogithannamalai27@gmail.com</span>.
+                  </p>
                   <button
                     onClick={() => setSubmitted(false)}
-                    className="mt-4 text-xs font-mono text-accent underline hover:opacity-80"
+                    className="mt-4 text-xs font-mono text-lime-400 underline hover:opacity-80 cursor-pointer font-semibold"
                   >
-                    Send another message
+                    SEND ANOTHER MESSAGE
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-mono uppercase tracking-wider text-fog/50 mb-1.5">Your Name *</label>
+                      <label className="block text-xs font-mono uppercase tracking-wider text-white/40 mb-1.5">
+                        YOUR NAME *
+                      </label>
                       <input
                         type="text"
                         required
-                        placeholder="John Doe"
+                        placeholder="e.g. Alex Morgan"
                         value={formState.name}
                         onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                        className="w-full rounded-xl border border-line/60 bg-black/50 px-4 py-3 text-sm text-bone placeholder-fog/30 focus:border-accent focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-white/20 focus:border-lime-400 focus:bg-white/[0.06] outline-none transition-colors font-sans"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-mono uppercase tracking-wider text-fog/50 mb-1.5">Your Email *</label>
+                      <label className="block text-xs font-mono uppercase tracking-wider text-white/40 mb-1.5">
+                        YOUR EMAIL *
+                      </label>
                       <input
                         type="email"
                         required
-                        placeholder="john@example.com"
+                        placeholder="alex@company.com"
                         value={formState.email}
                         onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                        className="w-full rounded-xl border border-line/60 bg-black/50 px-4 py-3 text-sm text-bone placeholder-fog/30 focus:border-accent focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-white/20 focus:border-lime-400 focus:bg-white/[0.06] outline-none transition-colors font-sans"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono uppercase tracking-wider text-fog/50 mb-1.5">Message *</label>
+                    <label className="block text-xs font-mono uppercase tracking-wider text-white/40 mb-1.5">
+                      MESSAGE / ARCHITECTURE SCOPE *
+                    </label>
                     <textarea
                       required
                       rows={4}
-                      placeholder="Describe your project, cloud setup, or security requirement..."
+                      placeholder="Describe your cloud setup, security requirement, or role opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full rounded-xl border border-line/60 bg-black/50 px-4 py-3 text-sm text-bone placeholder-fog/30 focus:border-accent focus:outline-none transition-colors resize-none"
+                      className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-white/20 focus:border-lime-400 focus:bg-white/[0.06] outline-none transition-colors resize-none font-sans"
                     />
                   </div>
 
                   <div className="flex items-center justify-between pt-2">
-                    <span className="text-[11px] font-mono text-fog/40">⚡ Direct response within 24h</span>
+                    <span className="text-xs font-mono text-white/40">⚡ RESPONSE &lt;24H</span>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-black hover:opacity-90 transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(255,255,255,0.4)]"
+                      className="inline-flex items-center gap-2.5 rounded-xl bg-lime-400 px-6 py-3.5 font-mono text-xs font-bold text-[#080e10] hover:bg-lime-300 transition-all duration-200 shadow-[0_0_20px_rgba(163,230,53,0.3)] cursor-pointer"
                     >
-                      Send Message →
+                      <span>TRANSMIT MESSAGE</span>
+                      <span>↗</span>
                     </button>
                   </div>
                 </form>
@@ -178,75 +219,91 @@ function Contact() {
           </Reveal>
 
           {/* Right Column: Detailed Contact Cards & Info */}
-          <Reveal className="lg:col-span-5 space-y-6">
+          <Reveal className="lg:col-span-5 space-y-4">
             
             {/* Quick Contact Box */}
-            <div className="rounded-2xl border border-line/50 bg-panel/40 p-6 backdrop-blur-md">
-              <h4 className="font-display text-lg text-bone mb-4">Direct Communication</h4>
+            <div className="rounded-2xl border border-white/[0.09] bg-[#101819] p-6">
+              <h4 className="font-display font-bold text-lg text-white mb-4 tracking-tight">Direct Channels</h4>
               
-              <div className="space-y-4 text-sm font-mono">
+              <div className="space-y-3 text-sm font-sans">
                 {/* Email */}
-                <div className="flex items-center justify-between p-3 rounded-xl border border-line/30 bg-black/40">
+                <div className="flex items-center justify-between p-3.5 rounded-xl border border-white/10 bg-white/[0.03]">
                   <div className="overflow-hidden mr-2">
-                    <p className="text-[10px] text-fog/40 uppercase tracking-wider">Email</p>
-                    <p className="text-xs text-bone truncate font-semibold">rogithannamalai27@gmail.com</p>
+                    <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Email</p>
+                    <p className="text-xs font-mono text-white truncate font-medium mt-0.5">rogithannamalai27@gmail.com</p>
                   </div>
                   <button
                     onClick={copyEmail}
-                    className="shrink-0 rounded-lg border border-line/60 bg-white/5 px-3 py-1.5 text-xs text-bone hover:border-accent hover:text-accent transition-colors"
+                    className="shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/70 hover:text-lime-300 hover:border-lime-400/40 transition-colors cursor-pointer font-mono"
                   >
-                    {copied ? '✓ Copied' : 'Copy'}
+                    {copied ? '✓ COPIED' : 'COPY'}
                   </button>
                 </div>
 
                 {/* Phone */}
-                <div className="flex items-center justify-between p-3 rounded-xl border border-line/30 bg-black/40">
+                <div className="flex items-center justify-between p-3.5 rounded-xl border border-white/10 bg-white/[0.03]">
                   <div>
-                    <p className="text-[10px] text-fog/40 uppercase tracking-wider">Phone</p>
-                    <p className="text-xs text-bone font-semibold">+91 8072788121</p>
+                    <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider">Phone</p>
+                    <p className="text-xs font-mono text-white font-medium mt-0.5">+91 8072788121</p>
                   </div>
                   <a
                     href="tel:+918072788121"
-                    className="shrink-0 rounded-lg border border-line/60 bg-white/5 px-3 py-1.5 text-xs text-bone hover:border-accent hover:text-accent transition-colors"
+                    className="shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/70 hover:text-lime-300 hover:border-lime-400/40 transition-colors font-mono"
                   >
-                    Call
+                    CALL
                   </a>
                 </div>
 
                 {/* LinkedIn */}
-                <div className="flex items-center justify-between p-3 rounded-xl border border-line/30 bg-black/40">
+                <div className="flex items-center justify-between p-3.5 rounded-xl border border-white/10 bg-white/[0.03]">
                   <div>
-                    <p className="text-[10px] text-fog/40 uppercase tracking-wider">LinkedIn</p>
-                    <p className="text-xs text-bone font-semibold">in/rogith-annamalai</p>
+                    <p className="text-[10px] font-mono text-white/40 uppercase tracking-wider">LinkedIn</p>
+                    <p className="text-xs font-mono text-white font-medium mt-0.5">in/rogith-annamalai</p>
                   </div>
                   <a
                     href="https://linkedin.com/in/rogith-annamalai"
                     target="_blank"
                     rel="noreferrer"
-                    className="shrink-0 rounded-lg border border-line/60 bg-white/5 px-3 py-1.5 text-xs text-bone hover:border-accent hover:text-accent transition-colors"
+                    className="shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-white/70 hover:text-lime-300 hover:border-lime-400/40 transition-colors font-mono"
                   >
-                    Visit ↗
+                    VISIT ↗
                   </a>
                 </div>
               </div>
             </div>
 
-            {/* Location & Local Time Widget */}
-            <div className="rounded-2xl border border-line/50 bg-panel/40 p-6 backdrop-blur-md">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-fog/50">Location &amp; Timezone</span>
-                <span className="text-xs font-mono text-accent">{time || 'IST'}</span>
+            {/* Location & Timezone */}
+            <div className="rounded-2xl border border-white/[0.09] bg-[#101819] p-6">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-mono uppercase tracking-wider text-white/40">LOCATION &amp; LIVE TIME</span>
+                <span className="text-xs font-mono text-lime-400 font-bold">{time || 'IST'}</span>
               </div>
-              <p className="text-sm font-display text-bone font-medium">Chennai, Tamil Nadu, India</p>
-              <p className="text-xs font-mono text-fog/50 mt-1">UTC +05:30 (Indian Standard Time)</p>
+              <p className="text-base font-display font-bold text-white tracking-tight">Chennai, Tamil Nadu, India</p>
+              <p className="text-xs font-mono text-white/40 mt-1">UTC +05:30 · Open to Remote &amp; Global Opportunities</p>
             </div>
 
-            {/* Key Expertise Tags */}
-            <div className="rounded-2xl border border-line/50 bg-panel/40 p-6 backdrop-blur-md">
-              <span className="text-xs font-mono uppercase tracking-wider text-fog/50 block mb-3">Primary Focus Areas</span>
+            {/* Core Domain Badges */}
+            <div className="rounded-2xl border border-white/[0.09] bg-[#101819] p-6">
+              <span className="text-xs font-mono uppercase tracking-wider text-white/40 block mb-3 font-semibold">
+                CORE DOMAINS
+              </span>
               <div className="flex flex-wrap gap-2 font-mono text-[11px]">
-                {['DevSecOps Pipeline', 'GCP & Azure Security', 'Kubernetes Hardening', 'SIEM / SOAR', 'Terraform IaC', 'SLOs & SRE'].map((tag) => (
-                  <span key={tag} className="rounded-md border border-line/60 bg-black/50 px-2.5 py-1 text-fog/80">
+                {[
+                  'Google SecOps',
+                  'Chronicle SIEM',
+                  'MITRE ATT&CK',
+                  'GCP Multi-Cloud',
+                  'Azure Cloud',
+                  'Terraform IaC',
+                  'Kubernetes SRE',
+                  'CI/CD DevSecOps',
+                  'FastAPI & Python',
+                  'SOAR Playbooks',
+                ].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-lg border border-white/[0.08] bg-white/[0.035] px-2.5 py-1 text-white/60"
+                  >
                     #{tag}
                   </span>
                 ))}
@@ -260,25 +317,25 @@ function Contact() {
       </div>
 
       {/* Bottom Footer Bar */}
-      <div className="border-t border-line/30 bg-black/80">
-        <div className="max-w-6xl mx-auto px-6 md:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col md:flex-row items-center gap-4 text-center md:text-left">
-            <span className="font-display text-sm text-bone font-medium">
+      <div className="border-t border-white/10 bg-[#060b0d]">
+        <div className="max-w-7xl mx-auto px-6 md:px-10 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex flex-col md:flex-row items-center gap-3 text-center md:text-left">
+            <span className="font-display font-bold text-sm text-white">
               © {new Date().getFullYear()} Rogith Annamalai
             </span>
-            <span className="hidden md:inline text-fog/20">|</span>
-            <span className="text-xs font-mono text-fog/40">
-              Senior DevSecOps Engineer · Security by Design
+            <span className="hidden md:inline text-white/20">|</span>
+            <span className="text-xs font-mono text-white/40">
+              Senior DevSecOps &amp; SRE Engineer · Continuous Security &amp; Observability
             </span>
           </div>
 
           <div className="flex items-center gap-6">
-            <ul className="flex items-center gap-6">
+            <ul className="hidden sm:flex items-center gap-4">
               {QUICK_LINKS.map((l) => (
                 <li key={l.href}>
                   <a
                     href={l.href}
-                    className="text-xs font-mono text-fog/50 hover:text-accent transition-colors uppercase tracking-wider"
+                    className="text-xs font-mono text-white/40 hover:text-lime-300 transition-colors uppercase tracking-wider"
                   >
                     {l.label}
                   </a>
@@ -288,7 +345,7 @@ function Contact() {
 
             <a
               href="#top"
-              className="h-8 w-8 rounded-full border border-line/60 bg-panel/60 text-bone hover:border-accent hover:text-accent flex items-center justify-center text-xs transition-colors"
+              className="h-8 w-8 rounded-lg border border-white/10 bg-white/[0.03] text-white hover:border-lime-400 hover:text-lime-400 flex items-center justify-center text-xs transition-colors cursor-pointer"
               title="Back to Top"
             >
               ↑

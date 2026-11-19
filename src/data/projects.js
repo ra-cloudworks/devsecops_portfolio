@@ -1,0 +1,98 @@
+export const PROJECTS = [
+  {
+    id: 'google-secops-siem',
+    title: 'Google SecOps (Chronicle) Multi-Cloud SIEM & Threat Hub',
+    category: 'SecOps & SIEM',
+    role: 'Lead Security Operations Engineer',
+    period: '2025 — Present',
+    summary:
+      'Architected end-to-end telemetry ingestion, custom Logstash UDM log parsers, and YARA-L detection rules aligned to MITRE ATT&CK for multi-cloud & on-prem environments.',
+    metrics: [
+      { label: 'MTTR Reduction', value: '−75%' },
+      { label: 'Daily Events Ingested', value: '10M+' },
+      { label: 'Detection Rules', value: '45+ YARA-L' },
+      { label: 'False Positive Drop', value: '60%' },
+    ],
+    tags: ['Google SecOps', 'Chronicle SIEM', 'SOAR', 'UDM', 'MITRE ATT&CK', 'Logstash', 'Python', 'GCP'],
+    status: 'Active Production',
+    highlights: [
+      'Engineered high-throughput HTTPS telemetry endpoints streaming on-prem server logs directly into Chronicle SIEM.',
+      'Developed custom Logstash parsing pipelines normalizing disparate syslog, audit, and firewall formats into Unified Data Model (UDM).',
+      'Authored automated SOAR playbooks for immediate credential containment, IP blocking, and ServiceNow case escalation.',
+      'Enforced ARC-AMPE compliance controls and mapped coverage across MITRE Enterprise Matrix (T1078, T1059, T1190).',
+    ],
+    architecture: 'On-Prem / Cloud Log Agents → HTTPS Webhooks → Custom Logstash UDM Parsers → Google SecOps Engine → YARA-L Real-Time Rules → Automated SOAR Playbooks → ServiceNow / Slack',
+  },
+  {
+    id: 'devsecops-pipeline-policy',
+    title: 'Enterprise Policy-as-Code & Automated DevSecOps CI/CD Shield',
+    category: 'DevSecOps & CI/CD',
+    role: 'Senior DevSecOps Engineer',
+    period: '2023 — 2025',
+    summary:
+      'Standardized security guardrails across 300+ data products using GitHub Actions, Terraform, OPA Policy-as-Code, Trivy container scanning, and automated credential leakage detection.',
+    metrics: [
+      { label: 'Products Guarded', value: '300+' },
+      { label: 'Cost Reduction', value: '70%' },
+      { label: 'Leaked Secrets', value: '0' },
+      { label: 'Deployment Speed', value: '4x' },
+    ],
+    tags: ['Terraform', 'GitHub Actions', 'OPA / Conftest', 'Trivy', 'Cloud Build', 'Docker', 'GCP IAM'],
+    status: 'Enterprise Standard',
+    highlights: [
+      'Built reusable GitHub Actions workflows automating linting, SAST, dependency vulnerability checks (Mend/Polaris), and container image scanning.',
+      'Authored Open Policy Agent (OPA) and Terraform validation guardrails preventing unencrypted storage, public ingress, and over-privileged IAM bindings.',
+      'Automated GCP organization hierarchy deployment via Cloud Build pipelines with zero manual administrative overhead.',
+      'Reduced monthly operational cloud waste by 70% through automated idle-resource sweeps and Cloud Scheduler shutdown workflows.',
+    ],
+    architecture: 'Developer PR → GitHub Actions Security Gate (Trivy + OPA) → Terraform Plan / Apply via Cloud Build → GCP Org Hierarchy → Automated Audit Logs',
+  },
+  {
+    id: 'autonomous-sre-mesh',
+    title: 'Autonomous SRE & SLO Observability Mesh',
+    category: 'SRE & Observability',
+    role: 'Site Reliability Engineer (Stockholm, Sweden)',
+    period: '2023 — 2024',
+    summary:
+      'Onsite SRE in Stockholm supporting a multinational retail client. Built a centralized observability platform on GKE monitoring 300+ data products, error budgets, and auto-remediations.',
+    metrics: [
+      { label: 'SLO Attainment', value: '99.95%' },
+      { label: 'Incidents Auto-Healed', value: '128' },
+      { label: 'Critical P1s Open', value: '0' },
+      { label: 'Onsite Delivery', value: '1.5+ Yrs' },
+    ],
+    tags: ['GKE', 'FastAPI', 'Python', 'React', 'Stackdriver', 'PostgreSQL', 'Power BI', 'ServiceNow'],
+    status: 'Delivered Onsite',
+    highlights: [
+      'Engineered a centralized reliability portal using Python, FastAPI, and React deployed on Google Kubernetes Engine (GKE).',
+      'Configured custom SLO/SLI indicators, error-budget burn rate alerts, and automated ServiceNow incident creation with correlated diagnostics.',
+      'Delivered interactive executive Power BI and React monitoring dashboards for C-level visibility into cloud estate health.',
+      'Constructed self-healing Kubernetes CronJobs and Cloud Functions that automatically remediated 128 common failure modes.',
+    ],
+    architecture: '300+ GCP Services → Cloud Monitoring / Stackdriver → Custom FastAPI Observability Agent → PostgreSQL → Real-Time React & Power BI Dashboards → Auto-Remediation Webhooks',
+  },
+  {
+    id: 'ai-incident-triage-rag',
+    title: 'Context-Aware AI SecOps & SRE Incident Assistant',
+    category: 'AI & Automation',
+    role: 'Principal Architect & Developer',
+    period: '2025',
+    summary:
+      'Engineered an intelligent Retrieval-Augmented Generation (RAG) assistant that correlates live SIEM alerts with historical post-mortems and runbooks for accelerated L1/L2 triage.',
+    metrics: [
+      { label: 'Triage Time', value: '<15s' },
+      { label: 'Runbook Match Accuracy', value: '94%' },
+      { label: 'Analyst Time Saved', value: '65%' },
+      { label: 'Vector Index Size', value: '15k docs' },
+    ],
+    tags: ['Python', 'FastAPI', 'LangChain', 'RAG / Vector DB', 'Google SecOps', 'Slack Bot', 'Microsoft Fabric'],
+    status: 'Operational Prototype',
+    highlights: [
+      'Embedded multi-year incident logs, ServiceNow resolution histories, and runbooks into a dense vector index for semantic retrieval.',
+      'Created an interactive SecOps Slack/Teams bot that answers analyst queries with exact runbook steps, risk level, and suggested remediation commands.',
+      'Implemented guardrails preventing prompt injection and ensuring sensitive customer data (PII / tokens) is masked before model inference.',
+      'Integrated with Microsoft Fabric data pipelines to periodically refresh embeddings from operational datalakes.',
+    ],
+    architecture: 'Live Alert Webhook → FastAPI Gateway → PII Sanitizer → Vector DB Semantic Search → LLM Reasoning Engine → Actionable Runbook + CLI Steps → Analyst Bot UI',
+  },
+]
